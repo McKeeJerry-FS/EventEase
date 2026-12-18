@@ -27,7 +27,7 @@
                 @foreach (var savedEvent in EventStore.Events)
                 {
                     <a class="event-card-link"
-                       href="@($"/events/{savedEvent.Id}")"
+                       href="@($"events/{savedEvent.Id}")"
                        aria-label="@($"View details for {savedEvent.Name}")">
                         <EventCard @key="savedEvent.Id"
                                    EventName="@savedEvent.Name"

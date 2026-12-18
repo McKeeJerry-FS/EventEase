@@ -3,7 +3,7 @@
 <PageTitle>@PageTitleText</PageTitle>
 
 <main class="event-details-page">
-    <a class="back-link" href="/events">← Back to events</a>
+    <a class="back-link" href="events">← Back to events</a>
 
     @if (_event is null)
     {
@@ -11,7 +11,7 @@
             <p class="eyebrow">Event unavailable</p>
             <h1>We couldn't find that event</h1>
             <p>It may have been removed or the page was refreshed after the app session ended.</p>
-            <a class="details-action" href="/events">Return to event list</a>
+            <a class="details-action" href="events">Return to event list</a>
         </section>
     }
     else
@@ -38,7 +38,7 @@
             <section class="details-section attendance-section">
                 <h2>Attendance</h2>
                 <p>Manage your attendee list and record check-ins for this event.</p>
-                <a class="details-action" href="@($"/events/{_event.Id}/attendance")">Open attendance tracker</a>
+                <a class="details-action" href="@($"events/{_event.Id}/attendance")">Open attendance tracker</a>
             </section>
         </article>
     }

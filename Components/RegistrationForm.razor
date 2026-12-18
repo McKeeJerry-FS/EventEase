@@ -1,0 +1,169 @@
+@using System.ComponentModel.DataAnnotations
+
+<section class="registration-card" aria-labelledby="@HeadingId">
+    <header class="card-heading">
+        <div>
+            <p class="eyebrow">Your details</p>
+            <h2 id="@HeadingId">Sign up</h2>
+        </div>
+        <span class="registration-mark" aria-hidden="true">E</span>
+    </header>
+
+    <form @onsubmit="HandleSubmit" @onsubmit:preventDefault novalidate aria-busy="@_isSubmitting">
+        <div class="registration-fields">
+            <div class="name-fields">
+                <div class="field">
+                    <label for="@FirstNameInputId">First name</label>
+                    <input id="@FirstNameInputId" type="text" autocomplete="given-name" maxlength="@MaximumNameLength" required value="@FirstName" placeholder="e.g. Alex" aria-invalid="@(ShowError(FirstNameError) ? "true" : "false")" aria-describedby="@(ShowError(FirstNameError) ? FirstNameErrorId : null)" @oninput="OnFirstNameChanged" />
+                    @if (ShowError(FirstNameError))
+                    {
+                        <p id="@FirstNameErrorId" class="validation-message">@FirstNameError</p>
+                    }
+                </div>
+
+                <div class="field">
+                    <label for="@LastNameInputId">Last name</label>
+                    <input id="@LastNameInputId" type="text" autocomplete="family-name" maxlength="@MaximumNameLength" required value="@LastName" placeholder="e.g. Morgan" aria-invalid="@(ShowError(LastNameError) ? "true" : "false")" aria-describedby="@(ShowError(LastNameError) ? LastNameErrorId : null)" @oninput="OnLastNameChanged" />
+                    @if (ShowError(LastNameError))
+                    {
+                        <p id="@LastNameErrorId" class="validation-message">@LastNameError</p>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="@EmailInputId">Email address</label>
+                <input id="@EmailInputId" type="email" autocomplete="email" maxlength="@MaximumEmailLength" required value="@Email" placeholder="you@example.com" aria-invalid="@(ShowError(EmailError) ? "true" : "false")" aria-describedby="@(ShowError(EmailError) ? EmailErrorId : null)" @oninput="OnEmailChanged" />
+                @if (ShowError(EmailError))
+                {
+                    <p id="@EmailErrorId" class="validation-message">@EmailError</p>
+                }
+            </div>
+        </div>
+
+        @if (_hasAttemptedSubmit && !IsValid)
+        {
+            <p id="@FormMessageId" class="validation-summary" role="alert">Please correct the highlighted fields before continuing.</p>
+        }
+        else if (!string.IsNullOrEmpty(_submitError))
+        {
+            <p id="@FormMessageId" class="validation-summary" role="alert">@_submitError</p>
+        }
+        else if (_isSubmitted)
+        {
+            <p id="@FormMessageId" class="success-message" role="status">
+                Thanks, @FirstName! Your in-memory session is active until you sign out or reload the app.
+            </p>
+        }
+
+        <div class="card-actions">
+            <button type="submit" class="submit-button" disabled="@_isSubmitting">
+                @(_isSubmitting ? "Creating session…" : "Create account")
+            </button>
+        </div>
+    </form>
+</section>
+
+@code {
+    private const int MaximumNameLength = 50;
+    private const int MaximumEmailLength = 254;
+    private static readonly EmailAddressAttribute EmailAddressValidator = new();
+
+    private readonly string _id = Guid.NewGuid().ToString("N");
+
+    private string HeadingId => $"registration-heading-{_id}";
+    private string FirstNameInputId => $"registration-first-name-{_id}";
+    private string LastNameInputId => $"registration-last-name-{_id}";
+    private string EmailInputId => $"registration-email-{_id}";
+    private string FormMessageId => $"registration-message-{_id}";
+    private string FirstNameErrorId => $"registration-first-name-error-{_id}";
+    private string LastNameErrorId => $"registration-last-name-error-{_id}";
+    private string EmailErrorId => $"registration-email-error-{_id}";
+
+    private string FirstName { get; set; } = string.Empty;
+    private string LastName { get; set; } = string.Empty;
+    private string Email { get; set; } = string.Empty;
+    private bool _hasAttemptedSubmit;
+    private bool _isSubmitted;
+    private bool _isSubmitting;
+    private string? _submitError;
+
+    private string FirstNameError => GetNameError(FirstName, "first");
+    private string LastNameError => GetNameError(LastName, "last");
+    private string EmailError => string.IsNullOrWhiteSpace(Email)
+        ? "Enter your email address."
+        : Email.Trim().Length > MaximumEmailLength
+            ? $"Email address must be {MaximumEmailLength} characters or fewer."
+            : !EmailAddressValidator.IsValid(Email.Trim())
+                ? "Enter a valid email address."
+                : string.Empty;
+
+    private bool IsValid =>
+        !HasError(FirstNameError) &&
+        !HasError(LastNameError) &&
+        !HasError(EmailError);
+
+    private static string GetNameError(string name, string fieldName) =>
+        string.IsNullOrWhiteSpace(name)
+            ? $"Enter your {fieldName} name."
+            : name.Trim().Length > MaximumNameLength
+                ? $"Your {fieldName} name must be {MaximumNameLength} characters or fewer."
+                : string.Empty;
+
+    private static bool HasError(string error) => !string.IsNullOrEmpty(error);
+    private bool ShowError(string error) => _hasAttemptedSubmit && HasError(error);
+
+    private Task OnFirstNameChanged(ChangeEventArgs args) => UpdateValue(args, value => FirstName = value);
+    private Task OnLastNameChanged(ChangeEventArgs args) => UpdateValue(args, value => LastName = value);
+    private Task OnEmailChanged(ChangeEventArgs args) => UpdateValue(args, value => Email = value);
+
+    private Task UpdateValue(ChangeEventArgs args, Action<string> update)
+    {
+        update(args.Value?.ToString() ?? string.Empty);
+        _isSubmitted = false;
+        _submitError = null;
+        return Task.CompletedTask;
+    }
+
+    [Parameter]
+    [EditorRequired]
+    public EventCallback<RegistrationDetails> OnRegister { get; set; }
+
+    private async Task HandleSubmit()
+    {
+        if (_isSubmitting)
+        {
+            return;
+        }
+
+        _hasAttemptedSubmit = true;
+        _isSubmitted = false;
+        _submitError = null;
+
+        if (!IsValid)
+        {
+            return;
+        }
+
+        if (!OnRegister.HasDelegate)
+        {
+            _submitError = "Registration is temporarily unavailable. Please try again later.";
+            return;
+        }
+
+        FirstName = FirstName.Trim();
+        LastName = LastName.Trim();
+        Email = Email.Trim();
+
+        _isSubmitting = true;
+        try
+        {
+            await OnRegister.InvokeAsync(new RegistrationDetails(FirstName, LastName, Email));
+            _isSubmitted = true;
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+}

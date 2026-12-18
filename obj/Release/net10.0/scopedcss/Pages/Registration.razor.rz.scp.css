@@ -1,0 +1,33 @@
+.registration-page[b-bminb0rgri] {
+    margin: 0 auto;
+    max-width: 46rem;
+    padding: clamp(2.5rem, 8vw, 5rem) 1.25rem;
+}
+
+.registration-intro[b-bminb0rgri] {
+    margin-bottom: 1.75rem;
+}
+
+.eyebrow[b-bminb0rgri] {
+    color: #6956d8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin: 0 0 0.45rem;
+    text-transform: uppercase;
+}
+
+.registration-intro h1[b-bminb0rgri] {
+    color: #25243a;
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+    font-weight: 750;
+    margin: 0.5rem 0 0.75rem;
+}
+
+.registration-description[b-bminb0rgri] {
+    color: #66647a;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin: 0;
+    max-width: 40rem;
+}

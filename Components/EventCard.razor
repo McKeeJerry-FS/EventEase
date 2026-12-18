@@ -1,0 +1,184 @@
+@using System.Globalization
+
+<article class="event-card">
+    <header class="card-heading">
+        <div>
+            <p class="eyebrow">Event details</p>
+            <h2>@(string.IsNullOrWhiteSpace(EventName) ? "Untitled event" : EventName)</h2>
+        </div>
+        <span class="event-mark" aria-hidden="true">E</span>
+    </header>
+
+    @if (!IsReadOnly)
+    {
+        <form @onsubmit="HandleSubmit" @onsubmit:preventDefault novalidate>
+            <div class="event-fields">
+                <div class="field">
+                    <label for="@NameInputId">Event name</label>
+                    <input id="@NameInputId" type="text" value="@EventName" placeholder="e.g. Annual team summit" aria-invalid="@(ShowError(NameError) ? "true" : "false")" aria-describedby="@(ShowError(NameError) ? NameErrorId : null)" @oninput="OnEventNameChanged" />
+                    @if (ShowError(NameError))
+                    {
+                        <p id="@NameErrorId" class="validation-message">@NameError</p>
+                    }
+                </div>
+
+                <div class="field">
+                    <label for="@DescriptionInputId">Description</label>
+                    <textarea id="@DescriptionInputId" rows="3" value="@EventDescription" placeholder="What should attendees know?" @oninput="OnEventDescriptionChanged"></textarea>
+                </div>
+
+                <div class="date-fields">
+                    <div class="field">
+                        <label for="@StartDateInputId">Start date</label>
+                        <input id="@StartDateInputId" type="date" value="@FormatDate(StartDate)" aria-invalid="@(ShowError(StartDateError) ? "true" : "false")" aria-describedby="@(ShowError(StartDateError) ? StartDateErrorId : null)" @onchange="OnStartDateChanged" />
+                        @if (ShowError(StartDateError))
+                        {
+                            <p id="@StartDateErrorId" class="validation-message">@StartDateError</p>
+                        }
+                    </div>
+                    <div class="field">
+                        <label for="@EndDateInputId">End date</label>
+                        <input id="@EndDateInputId" type="date" value="@FormatDate(EndDate)" aria-invalid="@(ShowError(EndDateError) ? "true" : "false")" aria-describedby="@(ShowError(EndDateError) ? EndDateErrorId : null)" @onchange="OnEndDateChanged" />
+                        @if (ShowError(EndDateError))
+                        {
+                            <p id="@EndDateErrorId" class="validation-message">@EndDateError</p>
+                        }
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="@LocationInputId">Location</label>
+                    <input id="@LocationInputId" type="text" value="@Location" placeholder="City, venue, or online" aria-invalid="@(ShowError(LocationError) ? "true" : "false")" aria-describedby="@(ShowError(LocationError) ? LocationErrorId : null)" @oninput="OnLocationChanged" />
+                    @if (ShowError(LocationError))
+                    {
+                        <p id="@LocationErrorId" class="validation-message">@LocationError</p>
+                    }
+                </div>
+            </div>
+
+            @if (_hasAttemptedSubmit && !IsValid)
+            {
+                <p class="validation-summary" role="alert">Please correct the highlighted fields before saving.</p>
+            }
+
+            <div class="card-actions">
+                <button type="submit" class="submit-button">Save event</button>
+            </div>
+        </form>
+    }
+
+    <footer class="event-summary" aria-live="polite">
+        <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">◷</span>
+            <span>@FormatSummaryDate(StartDate) – @FormatSummaryDate(EndDate)</span>
+        </div>
+        <div class="summary-item">
+            <span class="summary-icon" aria-hidden="true">⌖</span>
+            <span>@(string.IsNullOrWhiteSpace(Location) ? "Location to be announced" : Location)</span>
+        </div>
+    </footer>
+</article>
+
+@code {
+    private readonly string _id = Guid.NewGuid().ToString("N");
+
+    private string NameInputId => $"event-name-{_id}";
+    private string DescriptionInputId => $"event-description-{_id}";
+    private string StartDateInputId => $"event-start-{_id}";
+    private string EndDateInputId => $"event-end-{_id}";
+    private string LocationInputId => $"event-location-{_id}";
+    private string NameErrorId => $"event-name-error-{_id}";
+    private string StartDateErrorId => $"event-start-error-{_id}";
+    private string EndDateErrorId => $"event-end-error-{_id}";
+    private string LocationErrorId => $"event-location-error-{_id}";
+    private bool _hasAttemptedSubmit;
+
+    private string NameError => string.IsNullOrWhiteSpace(EventName) ? "Enter an event name." : string.Empty;
+    private string StartDateError => StartDate == default ? "Choose a start date." : string.Empty;
+    private string EndDateError => EndDate == default
+        ? "Choose an end date."
+        : StartDate != default && EndDate < StartDate
+            ? "End date must be on or after the start date."
+            : string.Empty;
+    private string LocationError => string.IsNullOrWhiteSpace(Location) ? "Enter a location." : string.Empty;
+    private bool IsValid => !HasError(NameError) && !HasError(StartDateError) && !HasError(EndDateError) && !HasError(LocationError);
+
+    private static bool HasError(string error) => !string.IsNullOrEmpty(error);
+    private bool ShowError(string error) => _hasAttemptedSubmit && HasError(error);
+
+    private static string FormatDate(DateOnly date) =>
+        date == default ? string.Empty : date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string FormatSummaryDate(DateOnly date) =>
+        date == default ? "Date to be announced" : date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture);
+
+    [Parameter]
+    public string EventName { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> EventNameChanged { get; set; }
+
+    [Parameter]
+    public string EventDescription { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> EventDescriptionChanged { get; set; }
+
+    [Parameter]
+    public DateOnly StartDate { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly> StartDateChanged { get; set; }
+
+    [Parameter]
+    public DateOnly EndDate { get; set; }
+
+    [Parameter]
+    public EventCallback<DateOnly> EndDateChanged { get; set; }
+
+    [Parameter]
+    public string Location { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> LocationChanged { get; set; }
+
+    [Parameter]
+    public bool IsReadOnly { get; set; }
+
+    [Parameter]
+    public EventCallback OnSubmit { get; set; }
+
+    private Task OnEventNameChanged(ChangeEventArgs args) =>
+        EventNameChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+
+    private Task OnEventDescriptionChanged(ChangeEventArgs args) =>
+        EventDescriptionChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+
+    private Task OnLocationChanged(ChangeEventArgs args) =>
+        LocationChanged.InvokeAsync(args.Value?.ToString() ?? string.Empty);
+
+    private Task OnStartDateChanged(ChangeEventArgs args)
+    {
+        var date = DateOnly.TryParseExact(args.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate)
+            ? parsedDate
+            : default;
+        return StartDateChanged.InvokeAsync(date);
+    }
+
+    private Task OnEndDateChanged(ChangeEventArgs args)
+    {
+        var date = DateOnly.TryParseExact(args.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate)
+            ? parsedDate
+            : default;
+        return EndDateChanged.InvokeAsync(date);
+    }
+
+    private async Task HandleSubmit()
+    {
+        _hasAttemptedSubmit = true;
+        if (IsValid)
+        {
+            await OnSubmit.InvokeAsync();
+        }
+    }
+}

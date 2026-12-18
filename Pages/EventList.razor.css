@@ -1,0 +1,69 @@
+.events-page {
+    margin: 0 auto;
+    max-width: 48rem;
+    padding: 2.5rem 1rem;
+}
+
+.events-page .eyebrow {
+    color: #6956d8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 0 0 0.5rem;
+    text-transform: uppercase;
+}
+
+.events-page h1 {
+    color: #25243a;
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 750;
+    margin: 0;
+}
+
+.page-description {
+    color: #66647a;
+    margin: 0.65rem 0 1.75rem;
+}
+
+.saved-events {
+    margin-top: 3rem;
+}
+
+.saved-events h2 {
+    color: #25243a;
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 0 0 1.25rem;
+}
+
+.saved-events h2 span {
+    color: #77758a;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+.empty-state {
+    background: #f8f7fc;
+    border: 1px dashed #d9d6e8;
+    border-radius: 0.9rem;
+    color: #66647a;
+    margin: 0;
+    padding: 1.25rem;
+}
+
+.event-list {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.event-card-link {
+    border-radius: 1.25rem;
+    color: inherit;
+    display: block;
+    text-decoration: none;
+}
+
+.event-card-link:focus-visible {
+    outline: 3px solid #6956d8;
+    outline-offset: 4px;
+}

@@ -1,0 +1,68 @@
+﻿@implements IDisposable
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="">EventEase</a>
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</div>
+
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="nav flex-column">
+        @if (UserSessionState.CurrentSession is { } session)
+        {
+            <section class="session-panel" aria-label="Active session">
+                <p class="session-label">Signed in as</p>
+                <p class="session-name">@session.User.FirstName @session.User.LastName</p>
+                <p class="session-email">@session.User.Email</p>
+                <button class="sign-out-button" type="button" @onclick="SignOut" @onclick:stopPropagation="true">
+                    Sign out
+                </button>
+            </section>
+        }
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="registration">
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Registration
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="events">
+                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Events
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    [Inject]
+    private UserSessionState UserSessionState { get; set; } = default!;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    protected override void OnInitialized() =>
+        UserSessionState.Changed += OnSessionChanged;
+
+    private void OnSessionChanged() =>
+        _ = InvokeAsync(StateHasChanged);
+
+    private void SignOut() =>
+        UserSessionState.EndSession();
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+    public void Dispose() =>
+        UserSessionState.Changed -= OnSessionChanged;
+}

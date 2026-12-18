@@ -1,0 +1,115 @@
+.event-details-page {
+    margin: 0 auto;
+    max-width: 56rem;
+    padding: 2.5rem 1.25rem;
+}
+
+.back-link {
+    color: #5d4bc7;
+    display: inline-block;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #4232a8;
+    text-decoration: underline;
+}
+
+.back-link:focus-visible,
+.details-action:focus-visible {
+    outline: 3px solid rgb(105 86 216 / 45%);
+    outline-offset: 3px;
+}
+
+.details-card,
+.not-found {
+    background: #fff;
+    border: 1px solid #e8e7f0;
+    border-radius: 1.25rem;
+    box-shadow: 0 1rem 2.5rem rgb(35 27 79 / 8%);
+    overflow: hidden;
+}
+
+.details-heading {
+    background: linear-gradient(135deg, #f8f6ff, #f1f0ff);
+    border-bottom: 1px solid #e8e7f0;
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.eyebrow {
+    color: #6956d8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 0 0 0.6rem;
+    text-transform: uppercase;
+}
+
+.details-heading h1,
+.not-found h1 {
+    color: #25243a;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 750;
+    line-height: 1.15;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.event-dates {
+    color: #55536b;
+    font-size: 1.05rem;
+    margin: 1rem 0 0;
+}
+
+.details-section {
+    padding: 1.75rem clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.details-section + .details-section {
+    border-top: 1px solid #eeedf3;
+}
+
+.details-section h2 {
+    color: #25243a;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 0.65rem;
+}
+
+.details-section p {
+    color: #5d5b70;
+    line-height: 1.7;
+    margin: 0;
+    white-space: pre-line;
+}
+
+.not-found {
+    padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+
+.not-found > p:not(.eyebrow) {
+    color: #66647a;
+    line-height: 1.7;
+    margin: 1rem 0 1.5rem;
+}
+
+.details-action {
+    background: #6956d8;
+    border-radius: 0.7rem;
+    color: #fff;
+    display: inline-block;
+    font-weight: 650;
+    padding: 0.85rem 1.2rem;
+    text-decoration: none;
+}
+
+.attendance-section .details-action {
+    margin-top: 1rem;
+}
+
+.details-action:hover {
+    background: #5744c5;
+    color: #fff;
+}

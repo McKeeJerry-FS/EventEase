@@ -1,0 +1,83 @@
+.not-found-page {
+    display: grid;
+    min-height: 60vh;
+    padding: clamp(2rem, 8vw, 5rem) 1.25rem;
+    place-items: center;
+}
+
+.not-found-card {
+    background: linear-gradient(135deg, #f8f6ff, #f3f5ff);
+    border: 1px solid #e8e7f0;
+    border-radius: 1.5rem;
+    color: #5d5b70;
+    max-width: 38rem;
+    padding: clamp(2rem, 6vw, 3.5rem);
+    text-align: center;
+    width: 100%;
+}
+
+.not-found-code {
+    color: #6956d8;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    margin: 0 0 0.75rem;
+}
+
+.not-found-card h1 {
+    color: #25243a;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    font-weight: 750;
+    margin: 0 0 0.75rem;
+}
+
+.not-found-card > p:not(.not-found-code) {
+    line-height: 1.6;
+    margin: 0;
+}
+
+.not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    justify-content: center;
+    margin-top: 1.75rem;
+}
+
+.not-found-actions a {
+    border-radius: 0.7rem;
+    font-weight: 650;
+    padding: 0.8rem 1.15rem;
+    text-decoration: none;
+    transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.not-found-actions a:hover {
+    transform: translateY(-1px);
+}
+
+.not-found-primary-action {
+    background: #6956d8;
+    color: #fff;
+}
+
+.not-found-primary-action:hover {
+    background: #5744c5;
+    color: #fff;
+}
+
+.not-found-secondary-action {
+    background: #fff;
+    border: 1px solid #d9d8e4;
+    color: #35334c;
+}
+
+.not-found-secondary-action:hover {
+    background: #f8f7fc;
+    color: #25243a;
+}
+
+.not-found-actions a:focus-visible {
+    outline: 3px solid rgb(105 86 216 / 45%);
+    outline-offset: 3px;
+}

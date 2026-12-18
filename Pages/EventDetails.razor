@@ -1,0 +1,60 @@
+@page "/events/{EventId:guid}"
+
+<PageTitle>@PageTitleText</PageTitle>
+
+<main class="event-details-page">
+    <a class="back-link" href="/events">← Back to events</a>
+
+    @if (_event is null)
+    {
+        <section class="not-found">
+            <p class="eyebrow">Event unavailable</p>
+            <h1>We couldn't find that event</h1>
+            <p>It may have been removed or the page was refreshed after the app session ended.</p>
+            <a class="details-action" href="/events">Return to event list</a>
+        </section>
+    }
+    else
+    {
+        <article class="details-card">
+            <header class="details-heading">
+                <p class="eyebrow">Event details</p>
+                <h1>@_event.Name</h1>
+                <p class="event-dates">@_event.StartDate.ToString("MMMM d, yyyy") – @_event.EndDate.ToString("MMMM d, yyyy")</p>
+            </header>
+
+            <section class="details-section">
+                <h2>About this event</h2>
+                <p class="event-description">
+                    @(string.IsNullOrWhiteSpace(_event.Description) ? "No description has been added yet." : _event.Description)
+                </p>
+            </section>
+
+            <section class="details-section location-section">
+                <h2>Location</h2>
+                <p>@(string.IsNullOrWhiteSpace(_event.Location) ? "Location to be announced" : _event.Location)</p>
+            </section>
+
+            <section class="details-section attendance-section">
+                <h2>Attendance</h2>
+                <p>Manage your attendee list and record check-ins for this event.</p>
+                <a class="details-action" href="@($"/events/{_event.Id}/attendance")">Open attendance tracker</a>
+            </section>
+        </article>
+    }
+</main>
+
+@code {
+    [Parameter]
+    public Guid EventId { get; set; }
+
+    [Inject]
+    private EventStore EventStore { get; set; } = default!;
+
+    private ManagedEvent? _event;
+
+    private string PageTitleText => _event?.Name ?? "Event details";
+
+    protected override void OnParametersSet() =>
+        _event = EventStore.Find(EventId);
+}

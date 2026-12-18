@@ -1,0 +1,4 @@
+/Users/jerrymckeejr/Desktop/repos/EventEase/bin/Release/net10.0/publish/wwwroot/index.html
+/Users/jerrymckeejr/Desktop/repos/EventEase/bin/Release/net10.0/publish/EventEase.runtimeconfig.json
+/Users/jerrymckeejr/Desktop/repos/EventEase/bin/Release/net10.0/publish/dotnet.js
+/Users/jerrymckeejr/Desktop/repos/EventEase/bin/Release/net10.0/publish/web.config

@@ -1,0 +1,214 @@
+@page "/events/{EventId:guid}/attendance"
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>@PageTitleText</PageTitle>
+
+<main class="attendance-page">
+    <a class="back-link" href="@($"/events/{EventId}")">← Back to event</a>
+
+    @if (_event is null)
+    {
+        <section class="not-found">
+            <p class="eyebrow">Event unavailable</p>
+            <h1>We couldn't find that event</h1>
+            <p>It may have been removed or the page was refreshed after the app session ended.</p>
+            <a class="attendance-action" href="/events">Return to event list</a>
+        </section>
+    }
+    else
+    {
+        var attendees = EventStore.GetAttendance(EventId);
+        var checkedInCount = attendees.Count(attendee => attendee.IsCheckedIn);
+
+        <header class="attendance-heading">
+            <p class="eyebrow">Attendance tracker</p>
+            <h1>@_event.Name</h1>
+            <p>Keep track of who's attending and check guests in as they arrive.</p>
+            <p class="session-note">Attendance data is kept in the current app session.</p>
+        </header>
+
+        <section class="attendance-stats" aria-label="Attendance summary">
+            <div class="stat-card">
+                <span class="stat-value">@attendees.Count</span>
+                <span class="stat-label">On attendee list</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">@checkedInCount</span>
+                <span class="stat-label">Checked in</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">@(attendees.Count - checkedInCount)</span>
+                <span class="stat-label">Not checked in</span>
+            </div>
+        </section>
+
+        <section class="attendance-panel" aria-labelledby="add-attendee-heading">
+            <div class="panel-heading">
+                <p class="eyebrow">Add guest</p>
+                <h2 id="add-attendee-heading">Add an attendee</h2>
+            </div>
+
+            <EditForm EditContext="_editContext" OnValidSubmit="AddAttendee" class="attendee-form" novalidate>
+                <DataAnnotationsValidator />
+                <div class="attendee-fields">
+                    <div class="field">
+                        <label for="@FirstNameInputId">First name</label>
+                        <InputText id="@FirstNameInputId"
+                                   @bind-Value="_form.FirstName"
+                                   maxlength="50"
+                                   autocomplete="given-name"
+                                   aria-invalid="@(IsFieldInvalid(nameof(_form.FirstName)) ? "true" : "false")"
+                                   aria-describedby="@FirstNameErrorId" />
+                        <ValidationMessage id="@FirstNameErrorId" For="@(() => _form.FirstName)" />
+                    </div>
+                    <div class="field">
+                        <label for="@LastNameInputId">Last name</label>
+                        <InputText id="@LastNameInputId"
+                                   @bind-Value="_form.LastName"
+                                   maxlength="50"
+                                   autocomplete="family-name"
+                                   aria-invalid="@(IsFieldInvalid(nameof(_form.LastName)) ? "true" : "false")"
+                                   aria-describedby="@LastNameErrorId" />
+                        <ValidationMessage id="@LastNameErrorId" For="@(() => _form.LastName)" />
+                    </div>
+                    <div class="field email-field">
+                        <label for="@EmailInputId">Email address</label>
+                        <InputText id="@EmailInputId"
+                                   type="email"
+                                   @bind-Value="_form.Email"
+                                   maxlength="254"
+                                   autocomplete="email"
+                                   aria-invalid="@(IsFieldInvalid(nameof(_form.Email)) ? "true" : "false")"
+                                   aria-describedby="@EmailErrorId" />
+                        <ValidationMessage id="@EmailErrorId" For="@(() => _form.Email)" />
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(_submitError))
+                {
+                    <p class="form-error" role="alert">@_submitError</p>
+                }
+                else if (!string.IsNullOrEmpty(_successMessage))
+                {
+                    <p class="form-success" role="status">@_successMessage</p>
+                }
+
+                <button class="attendance-action" type="submit">Add attendee</button>
+            </EditForm>
+        </section>
+
+        <section class="attendee-roster" aria-labelledby="attendee-list-heading">
+            <div class="roster-heading">
+                <div>
+                    <p class="eyebrow">Event guests</p>
+                    <h2 id="attendee-list-heading">Attendee list</h2>
+                </div>
+                <span class="roster-count">@attendees.Count @(attendees.Count == 1 ? "attendee" : "attendees")</span>
+            </div>
+
+            @if (attendees.Count == 0)
+            {
+                <p class="empty-state">No attendees have been added yet. Add the first guest above to get started.</p>
+            }
+            else
+            {
+                <ul class="attendee-list">
+                    @foreach (var attendee in attendees)
+                    {
+                        <li @key="attendee.Id">
+                            <div class="attendee-info">
+                                <span class="attendee-name">@attendee.FirstName @attendee.LastName</span>
+                                <span class="attendee-email">@attendee.Email</span>
+                            </div>
+                            <div class="attendee-status">
+                                <span class="status-badge @(attendee.IsCheckedIn ? "checked-in" : "not-checked-in")">
+                                    @(attendee.IsCheckedIn ? "Checked in" : "Not checked in")
+                                </span>
+                                <button class="check-in-button"
+                                        type="button"
+                                        aria-label="@($"{(attendee.IsCheckedIn ? "Undo check-in for" : "Check in")} {attendee.FirstName} {attendee.LastName}")"
+                                        @onclick="() => ToggleCheckIn(attendee)">
+                                    @(attendee.IsCheckedIn ? "Undo" : "Check in")
+                                </button>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (!string.IsNullOrEmpty(_actionError))
+            {
+                <p class="form-error" role="alert">@_actionError</p>
+            }
+        </section>
+    }
+</main>
+
+@code {
+    [Parameter]
+    public Guid EventId { get; set; }
+
+    [Inject]
+    private EventStore EventStore { get; set; } = default!;
+
+    private readonly string _id = Guid.NewGuid().ToString("N");
+    private ManagedEvent? _event;
+    private AttendeeDetails _form = new();
+    private EditContext _editContext = default!;
+    private string? _submitError;
+    private string? _successMessage;
+    private string? _actionError;
+
+    private string FirstNameInputId => $"attendee-first-name-{_id}";
+    private string LastNameInputId => $"attendee-last-name-{_id}";
+    private string EmailInputId => $"attendee-email-{_id}";
+    private string FirstNameErrorId => $"attendee-first-name-error-{_id}";
+    private string LastNameErrorId => $"attendee-last-name-error-{_id}";
+    private string EmailErrorId => $"attendee-email-error-{_id}";
+    private string PageTitleText => _event is null ? "Attendance" : $"Attendance - {_event.Name}";
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_form);
+        _editContext.OnFieldChanged += ClearFormMessages;
+    }
+
+    protected override void OnParametersSet() =>
+        _event = EventStore.Find(EventId);
+
+    private void ClearFormMessages(object? sender, FieldChangedEventArgs args)
+    {
+        _submitError = null;
+        _successMessage = null;
+    }
+
+    private bool IsFieldInvalid(string fieldName) =>
+        _editContext.GetValidationMessages(new FieldIdentifier(_form, fieldName)).Any();
+
+    private void AddAttendee()
+    {
+        _submitError = null;
+        _successMessage = null;
+
+        if (!EventStore.TryAddAttendee(EventId, _form, out var error))
+        {
+            _submitError = error;
+            return;
+        }
+
+        _successMessage = $"Added {_form.FirstName.Trim()} {_form.LastName.Trim()} to the attendee list.";
+        _form = new AttendeeDetails();
+        _editContext.OnFieldChanged -= ClearFormMessages;
+        _editContext = new EditContext(_form);
+        _editContext.OnFieldChanged += ClearFormMessages;
+    }
+
+    private void ToggleCheckIn(AttendanceEntry attendee)
+    {
+        _actionError = null;
+        if (!EventStore.TrySetCheckedIn(EventId, attendee.Id, !attendee.IsCheckedIn, out var error))
+        {
+            _actionError = error;
+        }
+    }
+}

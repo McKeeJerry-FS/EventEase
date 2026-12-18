@@ -1,0 +1,26 @@
+@page "/registration"
+
+<PageTitle>Registration</PageTitle>
+
+<main class="registration-page">
+    <div class="registration-intro">
+        <p class="eyebrow">Welcome to EventEase</p>
+        <h1>Create your account</h1>
+        <p class="registration-description">
+            Sign up to get started and keep your event planning in one place.
+        </p>
+    </div>
+
+    <RegistrationForm OnRegister="StartSession" />
+</main>
+
+@code {
+    [Inject]
+    private UserSessionState UserSessionState { get; set; } = default!;
+
+    private Task StartSession(RegistrationDetails details)
+    {
+        UserSessionState.StartSession(details);
+        return Task.CompletedTask;
+    }
+}

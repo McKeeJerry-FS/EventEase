@@ -1,0 +1,57 @@
+@page "/events"
+
+<PageTitle>Events</PageTitle>
+
+<main class="events-page">
+    <p class="eyebrow">Plan something memorable</p>
+    <h1>Your events</h1>
+    <p class="page-description">Add event details, then save them to your list.</p>
+
+    <EventCard @bind-EventName="_eventName"
+               @bind-EventDescription="_eventDescription"
+               @bind-StartDate="_startDate"
+               @bind-EndDate="_endDate"
+               @bind-Location="_location"
+               OnSubmit="SaveEvent" />
+
+    <section class="saved-events" aria-labelledby="saved-events-heading">
+        <h2 id="saved-events-heading">Saved events <span>(@EventStore.Events.Count)</span></h2>
+
+        @if (EventStore.Events.Count == 0)
+        {
+            <p class="empty-state">Your submitted events will appear here.</p>
+        }
+        else
+        {
+            <div class="event-list">
+                @foreach (var savedEvent in EventStore.Events)
+                {
+                    <a class="event-card-link"
+                       href="@($"/events/{savedEvent.Id}")"
+                       aria-label="@($"View details for {savedEvent.Name}")">
+                        <EventCard @key="savedEvent.Id"
+                                   EventName="@savedEvent.Name"
+                                   StartDate="@savedEvent.StartDate"
+                                   EndDate="@savedEvent.EndDate"
+                                   Location="@savedEvent.Location"
+                                   IsReadOnly="true" />
+                    </a>
+                }
+            </div>
+        }
+    </section>
+</main>
+
+@code {
+    [Inject]
+    private EventStore EventStore { get; set; } = default!;
+
+    private string _eventName = "Annual team summit";
+    private string _eventDescription = "A day to connect, share ideas, and plan what comes next.";
+    private DateOnly _startDate = DateOnly.FromDateTime(DateTime.Today);
+    private DateOnly _endDate = DateOnly.FromDateTime(DateTime.Today.AddDays(1));
+    private string _location = "San Francisco, CA";
+
+    private void SaveEvent() =>
+        EventStore.Add(_eventName, _startDate, _endDate, _location, _eventDescription);
+}

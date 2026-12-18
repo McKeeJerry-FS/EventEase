@@ -1,0 +1,344 @@
+.attendance-page {
+    margin: 0 auto;
+    max-width: 62rem;
+    padding: 2.5rem 1.25rem;
+}
+
+.back-link {
+    color: #5d4bc7;
+    display: inline-block;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #4232a8;
+    text-decoration: underline;
+}
+
+.back-link:focus-visible,
+.attendance-action:focus-visible,
+.check-in-button:focus-visible {
+    outline: 3px solid rgb(105 86 216 / 45%);
+    outline-offset: 3px;
+}
+
+.attendance-heading {
+    margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+    color: #6956d8;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin: 0 0 0.45rem;
+    text-transform: uppercase;
+}
+
+.attendance-heading h1 {
+    color: #25243a;
+    font-size: clamp(2rem, 5vw, 2.75rem);
+    font-weight: 750;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.attendance-heading > p:not(.eyebrow) {
+    color: #66647a;
+    margin: 0.65rem 0 0;
+}
+
+.attendance-heading .session-note {
+    font-size: 0.8rem;
+    margin-top: 0.35rem;
+}
+
+.attendance-stats {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 1.5rem;
+}
+
+.stat-card,
+.attendance-panel,
+.attendee-roster,
+.not-found {
+    background: #fff;
+    border: 1px solid #e8e7f0;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1.5rem rgb(35 27 79 / 5%);
+}
+
+.stat-card {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 1.25rem;
+}
+
+.stat-value {
+    color: #25243a;
+    font-size: 1.7rem;
+    font-weight: 750;
+}
+
+.stat-label {
+    color: #66647a;
+    font-size: 0.85rem;
+}
+
+.attendance-panel,
+.attendee-roster {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+}
+
+.panel-heading,
+.roster-heading {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.panel-heading h2,
+.roster-heading h2 {
+    color: #25243a;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.attendee-form {
+    margin-top: 1.25rem;
+}
+
+.attendee-fields {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.email-field {
+    grid-column: 1 / -1;
+}
+
+.field {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.field label {
+    color: #55536b;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.field input {
+    background: #fff;
+    border: 1px solid #d9d8e4;
+    border-radius: 0.65rem;
+    color: #25243a;
+    font: inherit;
+    min-height: 2.8rem;
+    min-width: 0;
+    padding: 0.65rem 0.8rem;
+    width: 100%;
+}
+
+.field input:focus {
+    border-color: #6956d8;
+    box-shadow: 0 0 0 3px rgb(105 86 216 / 16%);
+    outline: none;
+}
+
+.field input.invalid {
+    border-color: #b42318;
+}
+
+.field ::deep .validation-message,
+.form-error {
+    color: #b42318;
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.form-error,
+.form-success {
+    margin: 1rem 0;
+}
+
+.form-success {
+    color: #287a46;
+    font-size: 0.85rem;
+}
+
+.attendance-action {
+    background: #6956d8;
+    border: 0;
+    border-radius: 0.65rem;
+    color: #fff;
+    cursor: pointer;
+    display: inline-block;
+    font: inherit;
+    font-weight: 650;
+    margin-top: 1.25rem;
+    padding: 0.75rem 1.1rem;
+    text-decoration: none;
+}
+
+.attendance-action:hover {
+    background: #5744c5;
+    color: #fff;
+}
+
+.roster-count {
+    color: #77758a;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    background: #f8f7fc;
+    border: 1px dashed #d9d6e8;
+    border-radius: 0.8rem;
+    color: #66647a;
+    margin: 1.25rem 0 0;
+    padding: 1.1rem;
+}
+
+.attendee-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.attendee-list li {
+    align-items: center;
+    border-top: 1px solid #eeedf3;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 1rem 0;
+}
+
+.attendee-info {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.attendee-name {
+    color: #25243a;
+    font-weight: 650;
+}
+
+.attendee-email {
+    color: #66647a;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.attendee-status {
+    align-items: center;
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.75rem;
+}
+
+.status-badge {
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 650;
+    padding: 0.35rem 0.65rem;
+}
+
+.checked-in {
+    background: #e8f5ec;
+    color: #287a46;
+}
+
+.not-checked-in {
+    background: #f2f1f7;
+    color: #66647a;
+}
+
+.check-in-button {
+    background: transparent;
+    border: 1px solid #d9d8e4;
+    border-radius: 0.55rem;
+    color: #5141b8;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 650;
+    padding: 0.5rem 0.75rem;
+}
+
+.check-in-button:hover {
+    background: #f8f6ff;
+    border-color: #bcb4e9;
+}
+
+.not-found {
+    padding: 2rem;
+}
+
+.not-found h1 {
+    color: #25243a;
+}
+
+.not-found > p:not(.eyebrow) {
+    color: #66647a;
+    line-height: 1.7;
+    margin: 1rem 0 0;
+}
+
+@media (max-width: 40rem) {
+    .attendance-stats {
+        gap: 0.6rem;
+    }
+
+    .stat-card {
+        padding: 0.85rem;
+    }
+
+    .stat-label {
+        font-size: 0.75rem;
+    }
+
+    .attendee-status {
+        align-items: flex-end;
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+}
+
+@media (max-width: 30rem) {
+    .attendance-page {
+        padding: 1.5rem 1rem;
+    }
+
+    .attendance-panel,
+    .attendee-roster {
+        padding: 1.1rem;
+    }
+
+    .attendee-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .email-field {
+        grid-column: auto;
+    }
+
+    .attendee-list li {
+        align-items: flex-start;
+    }
+
+    .roster-heading {
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+}
